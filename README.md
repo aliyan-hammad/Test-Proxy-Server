@@ -38,7 +38,8 @@ Validates proxy configuration sent from the frontend.
 **Request Payload:**
 ```json
 {
-  "hostname": "example.com",
+  "protocol": "http/https/socks5",
+  "server": "example.com",
   "port": 8443,
   "username": "proxy_user",
   "password": "proxy_password",
@@ -87,7 +88,7 @@ Health check endpoint to verify server is running.
 
 1. **Hostname Validation**: Performs DNS lookup to verify hostname exists
 2. **Port Validation**: Checks port is numeric and within range (1-65535)
-3. **Username & Password**: Verifies both fields are provided and non-empty
+3. **Username & Password**: Verifies both fields are provided and non-empty and also make a authorization handshake for authentication validation
 4. **Label Validation**: Ensures proxy label (_name) is provided
 5. **TLS Certificate Check**: Connects to hostname:port and verifies:
    - Certificate is not expired
@@ -99,7 +100,8 @@ Health check endpoint to verify server is running.
 ```javascript
 // Based on your existing code
 const payload = {
-  hostname: "proxy.example.com",
+  protocol: "http",
+  server: "proxy.example.com",
   port: 8080,
   username: "user",
   password: "pass",
@@ -130,6 +132,8 @@ fetch('http://57.128.167.31:5000/testproxy', {
 - `Port must be between 1 and 65535`: Invalid port number
 - `Username is required`: Username field is empty
 - `Password is required`: Password field is empty
+- `Authentication failed (407)`: Password is incorrect
+- `no available server found`: Username is incorrect
 - `Label (_name) is required`: Label field is empty
 - `TLS certificate has expired`: SSL certificate expired
 - `Warning: TLS certificate will expire in X days`: Certificate expiry within 30 days
